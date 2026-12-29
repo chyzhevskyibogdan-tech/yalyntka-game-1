@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Майстерня ялинки: Черепашки</title>
+  <style>
+    :root {
+      --bg-dark: #0d2133;
+      --bg-card: #132c44;
+      --border-soft: rgba(148, 163, 184, 0.28);
+      --gold: #facc15;
+      --green: #22c55e;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #173754 0%, #0d2133 55%, #071521 100%);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== ТІСТ / ПОВІДОМЛЕННЯ ==================== */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      color: #fef08a;
+      padding: 12px 20px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 100;
+      text-align: center;
+      max-width: 90vw;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==================== ЕКРАН 1: ОНБОРДИНГ ==================== */
+    #onboardingScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .onboard-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(19, 44, 68, 0.92);
+      border: 1px solid var(--border-soft);
+      border-radius: 28px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(12px);
+    }
+
+    .logo-wrap {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .turtle-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #22c55e, #0f766e);
+      font-size: 36px;
+      box-shadow: 0 10px 25px rgba(34, 197, 94, 0.3);
+      margin-bottom: 12px;
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .onboard-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .onboard-subtitle {
+      margin: 6px 0 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gold);
+    }
+
+    .section-block {
+      margin-bottom: 18px;
+    }
+
+    .section-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 8px;
+    }
+
+    .nick-input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 31, 46, 0.85);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .nick-input::placeholder {
+      color: #64748b;
+    }
+
+    .nick-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.2);
+    }
+
+    .device-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .device-card {
+      appearance: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px 10px;
+      border-radius: 18px;
+      border: 2px solid rgba(148, 163, 184, 0.32);
+      background: rgba(15, 31, 46, 0.72);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .device-card:hover {
+      border-color: rgba(250, 204, 21, 0.65);
+    }
+
+    .device-card:active {
+      transform: scale(0.96);
+    }
+
+    .device-card.selected {
+      border-color: #4ade80;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.22), rgba(250, 204, 21, 0.14));
+      box-shadow: 0 0 22px rgba(74, 222, 128, 0.32);
+    }
+
+    .device-emoji {
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    #obHint {
+      min-height: 20px;
+      margin: 4px 0 12px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fbbf24;
+    }
+
+    .start-btn {
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 16px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0b1e2e;
+      background: linear-gradient(90deg, #94a3b8, #cbd5e1);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.25s ease;
+    }
+
+    .start-btn.ready {
+      background: linear-gradient(90deg, #4ade80, #facc15);
+      box-shadow: 0 10px 26px rgba(74, 222, 128, 0.35);
+    }
+
+    .start-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* ==================== ЕКРАН 2: ОСНОВНА ГРА ==================== */
+    #gameScreen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px;
+      gap: 12px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(19, 44, 68, 0.9);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 10px 14px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #86efac;
+      font-weight: 600;
+    }
+
+    .player-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: rgba(15, 31, 46, 0.9);
+      border: 1px solid var(--border-soft);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .pill-nick {
+      color: var(--gold);
+    }
+
+    .pill-count {
+      color: #86efac;
+    }
+
+    .btn-small {
+      cursor: pointer;
+      padding: 7px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: rgba(30, 58, 86, 0.9);
+      color: #f1f5f9;
+      font-size: 12px;
+      font-weight: 700;
+      transition: background 0.15s, transform 0.12s;
+    }
+    .btn-small:hover {
+      background: rgba(51, 88, 124, 0.95);
+    }
+    .btn-small:active {
+      transform: scale(0.95);
+    }
+
+    .game-layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 900px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 2px solid var(--border-soft);
+      background: #102b40;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    @media (max-width: 640px) {
+      .canvas-wrapper {
+        height: 420px;
+      }
+    }
+
+    #treeCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .canvas-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: rgba(6, 78, 59, 0.85);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #d1fae5;
+      font-size: 12px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .palette-panel {
+      background: rgba(19, 44, 68, 0.9);
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .panel-title {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .tool-btn {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 6px;
+      border-radius: 16px;
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 31, 46, 0.72);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform 0.14s, border-color 0.2s, background 0.2s;
+    }
+
+    .tool-btn:hover {
+      border-color: rgba(250, 204, 21, 0.5);
+    }
+
+    .tool-btn.selected {
+      border-color: var(--gold);
+      background: rgba(250, 204, 21, 0.18);
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.25);
+    }
+
+    .tool-emoji {
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .colors-box {
+      background: rgba(15, 31, 46, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 10px 12px;
+    }
+
+    .colors-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      justify-items: center;
+    }
+
+    .color-dot {
+      cursor: pointer;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .color-dot.selected {
+      transform: scale(1.18);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), 0 0 12px rgba(255, 255, 255, 0.6);
+    }
+
+    .action-btn {
+      cursor: pointer;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      transition: transform 0.12s, filter 0.15s;
+    }
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+    .action-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-auto {
+      background: linear-gradient(90deg, #22c55e, #14b8a6);
+      color: #052e16;
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.3);
+    }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .btn-clear {
+      background: rgba(244, 63, 94, 0.2);
+      border: 1px solid rgba(251, 113, 133, 0.5);
+      color: #fecdd3;
+      font-size: 13px;
+    }
+
+    .btn-save {
+      background: rgba(250, 204, 21, 0.2);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      color: #fef08a;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Повідомлення-тост -->
+  <div id="toast"></div>
+
+  <!-- ========================================================
+       ЕКРАН 1: СТАРТОВИЙ ЕКРАН (ОНБОРДИНГ)
+  ======================================================== -->
+  <div id="onboardingScreen">
+    <div class="onboard-card">
+      <div class="logo-wrap">
+        <div class="turtle-badge" aria-hidden="true">🐢</div>
+        <h1 class="onboard-title">Майстерня ялинки</h1>
+        <p class="onboard-subtitle">Черепашки намалюють твої прикраси!</p>
+      </div>
+
+      <!-- Крок 1: Нікнейм -->
+      <div class="section-block">
+        <label class="section-label" for="nicknameInput">1. Впиши свій нікнейм:</label>
+        <input
+          id="nicknameInput"
+          type="text"
+          class="nick-input"
+          placeholder="Наприклад, Оленка"
+          maxlength="24"
+          autocomplete="off"
+        />
+      </div>
+
+      <!-- Крок 2: Пристрій -->
+      <div class="section-block">
+        <span class="section-label">2. З чого ти граєш?</span>
+        <div class="device-grid">
+          <button type="button" class="device-card" data-device="iPhone">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="#f8fafc" aria-hidden="true">
+              <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.05.62-2.72 1.4-.59.68-1.11 1.79-.97 2.84 1.04.08 2.09-.52 2.73-1.3z"/>
+            </svg>
+            <span>iPhone</span>
+          </button>
+
+          <button type="button" class="device-card" data-device="Android">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="#4ade80" aria-hidden="true">
+              <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25zm10 0c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25z"/>
+            </svg>
+            <span>Android</span>
+          </button>
+
+          <button type="button" class="device-card" data-device="Ноутбук">
+            <span class="device-emoji" aria-hidden="true">💻</span>
+            <span>Ноутбук</span>
+          </button>
+
+          <button type="button" class="device-card" data-device="Комп'ютер">
+            <span class="device-emoji" aria-hidden="true">🖥️</span>
+            <span>Комп'ютер</span>
+          </button>
+        </div>
+      </div>
+
+      <p id="obHint"></p>
+
+      <button id="startGameBtn" type="button" class="start-btn">
+        Почати прикрашати 🎄
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       ЕКРАН 2: ОСНОВНА ГРА
+  ======================================================== -->
+  <div id="gameScreen" class="hidden">
+    <header class="top-bar">
+      <div class="brand-group">
+        <span style="font-size: 26px;">🎄</span>
+        <div>
+          <div class="brand-title">Майстерня ялинки</div>
+          <div id="deviceHintText" class="brand-sub">Натискай на ялинку, щоб черепашка намалювала прикрасу!</div>
+        </div>
+      </div>
+
+      <div class="player-controls">
+        <div class="pill">
+          <span id="playerNickDisplay" class="pill-nick">Гравець</span>
+          <span style="color:#475569;">•</span>
+          <span id="playerDeviceBadge">iPhone</span>
+        </div>
+        <div class="pill pill-count">
+          ✨ Прикрас: <span id="decoCount">0</span>
+        </div>
+        <button id="changeProfileBtn" type="button" class="btn-small">
+          Змінити гравця
+        </button>
+      </div>
+    </header>
+
+    <main class="game-layout">
+      <!-- Полотно з ялинкою -->
+      <section class="canvas-wrapper" id="canvasWrapper">
+        <canvas id="treeCanvas"></canvas>
+        <div id="turtleStatusBadge" class="canvas-badge">🐢 Черепашки готові</div>
+      </section>
+
+      <!-- Панель прикрас -->
+      <aside class="palette-panel">
+        <div>
+          <h2 class="panel-title">Обери прикрасу</h2>
+          <div class="tools-grid">
+            <button type="button" class="tool-btn selected" data-tool="bauble">
+              <span class="tool-emoji">🔴</span>
+              <span>Кулька</span>
+            </button>
+            <button type="button" class="tool-btn" data-tool="candy">
+              <span class="tool-emoji">🍬</span>
+              <span>Цукерка</span>
+            </button>
+            <button type="button" class="tool-btn" data-tool="garland">
+              <span class="tool-emoji">✨</span>
+              <span>Гірлянда</span>
+            </button>
+            <button type="button" class="tool-btn" data-tool="star">
+              <span class="tool-emoji">⭐</span>
+              <span>Зірка</span>
+            </button>
+            <button type="button" class="tool-btn" data-tool="snowman">
+              <span class="tool-emoji">⛄</span>
+              <span>Сніговик</span>
+            </button>
+            <button type="button" class="tool-btn" data-tool="gift">
+              <span class="tool-emoji">🎁</span>
+              <span>Подарунок</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="colors-box">
+          <div class="panel-title" style="margin-bottom:8px;">Колір іграшки</div>
+          <div class="colors-grid">
+            <button type="button" class="color-dot selected" data-color="#E53935" style="background:#E53935" aria-label="Червоний"></button>
+            <button type="button" class="color-dot" data-color="#FDD835" style="background:#FDD835" aria-label="Золотий"></button>
+            <button type="button" class="color-dot" data-color="#1E88E5" style="background:#1E88E5" aria-label="Синій"></button>
+            <button type="button" class="color-dot" data-color="#EC4899" style="background:#EC4899" aria-label="Рожевий"></button>
+            <button type="button" class="color-dot" data-color="#00E5FF" style="background:#00E5FF" aria-label="Блакитний"></button>
+            <button type="button" class="color-dot" data-color="#8E24AA" style="background:#8E24AA" aria-label="Фіолетовий"></button>
+            <button type="button" class="color-dot" data-color="#22C55E" style="background:#22C55E" aria-label="Зелений"></button>
+            <button type="button" class="color-dot" data-color="#FFFFFF" style="background:#FFFFFF" aria-label="Білий"></button>
+          </div>
+        </div>
+
+        <button id="autoDecorateBtn" type="button" class="action-btn btn-auto">
+          🐢 Черепашки, прикрасьте самі!
+        </button>
+
+        <div class="actions-row">
+          <button id="clearBtn" type="button" class="action-btn btn-clear">
+            🗑️ Очистити
+          </button>
+          <button id="saveBtn" type="button" class="action-btn btn-save">
+            📸 Зберегти листівку
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // =========================================================
+      // 1. СТАН ГРИ
+      // =========================================================
+      const state = {
+        nickname: '',
+        device: null,
+        selectedTool: 'bauble',
+        selectedColor: '#E53935',
+        decorations: [],
+        turtles: [],
+        sparkles: [],
+        snowflakes: []
+      };
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
+      }
+
+      // =========================================================
+      // 2. ЕКРАН ВХОДУ (ОНБОРДИНГ)
+      // =========================================================
+      const onboardingScreen = document.getElementById('onboardingScreen');
+      const gameScreen = document.getElementById('gameScreen');
+      const nicknameInput = document.getElementById('nicknameInput');
+      const deviceCards = document.querySelectorAll('.device-card');
+      const obHint = document.getElementById('obHint');
+      const startGameBtn = document.getElementById('startGameBtn');
+
+      function updateStartButtonState() {
+        const nick = nicknameInput.value.trim();
+        const isReady = nick.length > 0 && Boolean(state.device);
+        startGameBtn.classList.toggle('ready', isReady);
+        if (isReady) {
+          obHint.textContent = '';
+        }
+      }
+
+      nicknameInput.addEventListener('input', updateStartButtonState);
+
+      deviceCards.forEach(card => {
+        card.addEventListener('click', () => {
+          state.device = card.dataset.device;
+          deviceCards.forEach(c => c.classList.remove('selected'));
+          card.classList.add('selected');
+          updateStartButtonState();
+        });
+      });
+
+      startGameBtn.addEventListener('click', () => {
+        const nick = nicknameInput.value.trim();
+        if (!nick && !state.device) {
+          obHint.textContent = 'Спочатку впиши нікнейм та обери пристрій!';
+          nicknameInput.focus();
+          return;
+        }
+        if (!nick) {
+          obHint.textContent = 'Будь ласка, впиши свій нікнейм у полі №1!';
+          nicknameInput.focus();
+          return;
+        }
+        if (!state.device) {
+          obHint.textContent = 'Будь ласка, обери свій пристрій у полі №2!';
+          return;
+        }
+
+        state.nickname = nick;
+        const icons = {
+          'iPhone': '📱 iPhone',
+          'Android': '🤖 Android',
+          'Ноутбук': '💻 Ноутбук',
+          "Комп'ютер": "🖥️ Комп'ютер"
+        };
+
+        document.getElementById('playerNickDisplay').textContent = state.nickname;
+        document.getElementById('playerDeviceBadge').textContent = icons[state.device] || state.device;
+        document.getElementById('deviceHintText').textContent =
+          (state.device === 'Ноутбук' || state.device === "Комп'ютер")
+            ? `Натискай на ялинку (${state.device}), щоб черепашка намалювала прикрасу!`
+            : `Торкайся ялинки на ${state.device}, щоб черепашка намалювала прикрасу!`;
+
+        onboardingScreen.classList.add('hidden');
+        gameScreen.classList.remove('hidden');
+
+        resizeCanvas();
+        if (state.snowflakes.length === 0) initSnow();
+        showToast(`Привіт, ${state.nickname}! Обирай прикрасу та натискай на ялинку 🎄`);
+      });
+
+      document.getElementById('changeProfileBtn').addEventListener('click', () => {
+        gameScreen.classList.add('hidden');
+        onboardingScreen.classList.remove('hidden');
+      });
+
+      // =========================================================
+      // 3. ПАЛІТРА ПРИКРАС ТА КОЛЬОРІВ
+      // =========================================================
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedTool = btn.dataset.tool;
+          document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+        });
+      });
+
+      document.querySelectorAll('.color-dot').forEach(dot => {
+        dot.addEventListener('click', () => {
+          state.selectedColor = dot.dataset.color;
+          document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+          dot.classList.add('selected');
+        });
+      });
+
+      // =========================================================
+      // 4. CANVAS, ЯЛИНКА ТА СНІГ
+      // =========================================================
+      const canvas = document.getElementById('treeCanvas');
+      const ctx = canvas.getContext('2d');
+      const wrapper = document.getElementById('canvasWrapper');
+      let width = 600;
+      let height = 500;
+
+      function resizeCanvas() {
+        const rect = wrapper.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = Math.max(300, rect.width || 600);
+        height = Math.max(300, rect.height || 500);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', () => {
+        if (!gameScreen.classList.contains('hidden')) resizeCanvas();
+      });
+
+      function getTreeMetrics() {
+        const cx = width * 0.5;
+        const baseY = height * 0.83;
+        const treeH = Math.min(height * 0.65, width * 0.82);
+        const maxW = treeH * 0.78;
+        return { cx, baseY, treeH, maxW };
+      }
+
+      function initSnow() {
+        state.snowflakes = [];
+        for (let i = 0; i < 65; i++) {
+          state.snowflakes.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 1.2 + Math.random() * 2.5,
+            speed: 0.4 + Math.random() * 1.1,
+            drift: (Math.random() - 0.5) * 0.45
+          });
+        }
+      }
+
+      function drawBackground() {
+        const grad = ctx.createLinearGradient(0, 0, 0, height);
+        grad.addColorStop(0, '#0a1f30');
+        grad.addColorStop(0.65, '#102b40');
+        grad.addColorStop(1, '#163c59');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+
+        const { baseY } = getTreeMetrics();
+        ctx.fillStyle = '#e6f4ff';
+        ctx.beginPath();
+        ctx.ellipse(width / 2, baseY + height * 0.14, width * 0.75, height * 0.18, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        for (const s of state.snowflakes) {
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+          s.y += s.speed;
+          s.x += s.drift;
+          if (s.y > height + 5) {
+            s.y = -5;
+            s.x = Math.random() * width;
+          }
+          if (s.x < -5) s.x = width + 5;
+          if (s.x > width + 5) s.x = -5;
+        }
+      }
+
+      function drawTree(now) {
+        const { cx, baseY, treeH, maxW } = getTreeMetrics();
+
+        // Тінь
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.18)';
+        ctx.beginPath();
+        ctx.ellipse(cx, baseY + treeH * 0.08, maxW * 0.55, treeH * 0.05, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Стовбур
+        const trunkW = maxW * 0.14;
+        const trunkH = treeH * 0.11;
+        ctx.fillStyle = '#7E5634';
+        ctx.beginPath();
+        ctx.roundRect(cx - trunkW / 2, baseY - 2, trunkW, trunkH, 5);
+        ctx.fill();
+
+        // 5 ярусів ялинки
+        const tiers = [
+          { y1: 0.0, y2: 0.30, w: 0.52, color: '#14492f' },
+          { y1: 0.18, y2: 0.48, w: 0.44, color: '#1b5f3d' },
+          { y1: 0.37, y2: 0.67, w: 0.35, color: '#23764c' },
+          { y1: 0.56, y2: 0.84, w: 0.26, color: '#2d8e5d' },
+          { y1: 0.74, y2: 1.00, w: 0.17, color: '#39a86f' }
+        ];
+
+        for (const t of tiers) {
+          const bottom = baseY - treeH * t.y1;
+          const top = baseY - treeH * t.y2;
+          const halfW = maxW * t.w;
+          ctx.fillStyle = t.color;
+          ctx.beginPath();
+          ctx.moveTo(cx, top);
+          ctx.lineTo(cx + halfW, bottom);
+          ctx.quadraticCurveTo(cx, bottom + treeH * 0.035, cx - halfW, bottom);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Легке мерехтіння вогників на гілках
+        const ambientLights = [
+          [-0.26, 0.16], [0.0, 0.12], [0.24, 0.18],
+          [-0.18, 0.36], [0.16, 0.39], [-0.10, 0.58], [0.12, 0.61], [0.0, 0.78]
+        ];
+        ambientLights.forEach(([rx, ry], idx) => {
+          const lx = cx + rx * maxW;
+          const ly = baseY - ry * treeH;
+          const alpha = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(now * 0.004 + idx * 1.3));
+          ctx.fillStyle = idx % 2 === 0 ? `rgba(255, 240, 120, ${alpha})` : `rgba(125, 249, 255, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(lx, ly, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      function drawStarPath(cx, cy, spikes, outerR, innerR) {
+        let rot = (Math.PI / 2) * 3;
+        const step = Math.PI / spikes;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - outerR);
+        for (let i = 0; i < spikes; i++) {
+          ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+          rot += step;
+          ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+          rot += step;
+        }
+        ctx.lineTo(cx, cy - outerR);
+        ctx.closePath();
+      }
+
+      function drawDecoration(d, now) {
+        const { cx, baseY, treeH, maxW } = getTreeMetrics();
+        const x = cx + d.rx * maxW;
+        const y = baseY - d.ry * treeH;
+        const scale = Math.max(0.75, Math.min(1.25, treeH / 330));
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        if (d.type === 'bauble') {
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(0, -14);
+          ctx.lineTo(0, -9);
+          ctx.stroke();
+
+          ctx.fillStyle = d.color || '#E53935';
+          ctx.beginPath();
+          ctx.arc(0, 0, 10, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(-3.5, -12, 7, 4);
+
+          ctx.fillStyle = 'rgba(255,255,255,0.68)';
+          ctx.beginPath();
+          ctx.arc(-3.5, -3.5, 3, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (d.type === 'candy') {
+          ctx.rotate(d.angle || 0.25);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, 12);
+          ctx.lineTo(0, -6);
+          ctx.arc(5, -6, 5, Math.PI, 0, false);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#E53935';
+          ctx.lineWidth = 6;
+          ctx.setLineDash([4, 5]);
+          ctx.beginPath();
+          ctx.moveTo(0, 12);
+          ctx.lineTo(0, -6);
+          ctx.arc(5, -6, 5, Math.PI, 0, false);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else if (d.type === 'garland') {
+          const span = (d.span * maxW) / scale;
+          const dip = 22;
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let i = 0; i <= 16; i++) {
+            const f = i / 16;
+            const gx = -span + f * span * 2;
+            const gy = Math.sin(f * Math.PI) * dip;
+            if (i === 0) ctx.moveTo(gx, gy);
+            else ctx.lineTo(gx, gy);
+          }
+          ctx.stroke();
+
+          const colors = ['#FFEA00', '#FF4D4D', '#00E5FF', '#FF80AB', '#76FF03'];
+          for (let i = 1; i < 16; i += 2) {
+            const f = i / 16;
+            const gx = -span + f * span * 2;
+            const gy = Math.sin(f * Math.PI) * dip;
+            const pulse = 0.75 + 0.35 * Math.sin(now * 0.005 + i);
+            const col = colors[(i + Math.floor(now * 0.0015)) % colors.length];
+            ctx.fillStyle = col;
+            ctx.shadowColor = col;
+            ctx.shadowBlur = 10 * pulse;
+            ctx.beginPath();
+            ctx.arc(gx, gy, 4.5 * pulse, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.shadowBlur = 0;
+        } else if (d.type === 'star') {
+          const glow = 0.8 + 0.25 * Math.sin(now * 0.004);
+          ctx.shadowColor = '#FFD700';
+          ctx.shadowBlur = 18 * glow;
+          ctx.fillStyle = '#FFD700';
+          drawStarPath(0, 0, 5, 24, 10);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#FFF59D';
+          drawStarPath(0, 0, 5, 11, 5);
+          ctx.fill();
+        } else if (d.type === 'snowman') {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(0, 12, 13, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(0, -6, 9, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(-9, 1, 18, 4);
+          ctx.fillRect(4, 2, 4, 10);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.arc(-3, -8, 1.5, 0, Math.PI * 2);
+          ctx.arc(3, -8, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.moveTo(0, -6);
+          ctx.lineTo(8, -4);
+          ctx.lineTo(0, -3);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#2563eb';
+          ctx.fillRect(-7, -19, 14, 7);
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.arc(0, -21, 3, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (d.type === 'gift') {
+          ctx.fillStyle = d.color || '#E53935';
+          ctx.beginPath();
+          ctx.roundRect(-14, -12, 28, 24, 4);
+          ctx.fill();
+
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(-3, -12, 6, 24);
+          ctx.fillRect(-14, -3, 28, 6);
+
+          ctx.beginPath();
+          ctx.arc(-5, -14, 4, 0, Math.PI * 2);
+          ctx.arc(5, -14, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================
+      // 5. АНІМОВАНІ ЧЕРЕПАШКИ ТА ІСКРИ
+      // =========================================================
+      function spawnSparkles(x, y, color = '#facc15') {
+        for (let i = 0; i < 12; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1 + Math.random() * 2.5;
+          state.sparkles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 1,
+            color: i % 2 === 0 ? color : '#ffffff'
+          });
+        }
+      }
+
+      function updateAndDrawSparkles() {
+        for (let i = state.sparkles.length - 1; i >= 0; i--) {
+          const p = state.sparkles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= 0.03;
+          if (p.life <= 0) {
+            state.sparkles.splice(i, 1);
+            continue;
+          }
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 3 * p.life, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function updateTurtleStatus() {
+        const badge = document.getElementById('turtleStatusBadge');
+        badge.textContent = state.turtles.length > 0
+          ? `🐢 Черепашки малюють (${state.turtles.length})`
+          : '🐢 Черепашки готові';
+      }
+
+      function sendTurtleToDraw(deco) {
+        const { cx, baseY, treeH, maxW } = getTreeMetrics();
+        const targetX = cx + deco.rx * maxW;
+        const targetY = baseY - deco.ry * treeH;
+        const startLeft = Math.random() > 0.5;
+        const startX = startLeft ? -24 : width + 24;
+        const startY = Math.min(height - 30, baseY + 25 - Math.random() * 40);
+
+        state.turtles.push({
+          x: startX,
+          y: startY,
+          targetX,
+          targetY,
+          exitX: startLeft ? width + 35 : -35,
+          exitY: startY,
+          phase: 'toTarget',
+          drawTimer: 22,
+          angle: 0,
+          deco,
+          shellColor: ['#22c55e', '#10b981', '#14b8a6', '#84cc16'][Math.floor(Math.random() * 4)],
+          wobble: Math.random() * 10
+        });
+        updateTurtleStatus();
+      }
+
+      function drawTurtleSprite(t, now) {
+        ctx.save();
+        ctx.translate(t.x, t.y);
+        ctx.rotate(t.angle);
+
+        const step = Math.sin(now * 0.02 + t.wobble) * 3;
+        ctx.fillStyle = '#86efac';
+        ctx.beginPath();
+        ctx.arc(6, -9 + step, 4, 0, Math.PI * 2);
+        ctx.arc(6, 9 - step, 4, 0, Math.PI * 2);
+        ctx.arc(-6, -8 - step, 4, 0, Math.PI * 2);
+        ctx.arc(-6, 8 + step, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.arc(13, 0, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(15, -2, 1.2, 0, Math.PI * 2);
+        ctx.arc(15, 2, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = t.shellColor;
+        ctx.strokeStyle = '#064e3b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 11, 8.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.moveTo(-4, -5);
+        ctx.lineTo(3, -12);
+        ctx.lineTo(5, -3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(3, -12, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function updateAndDrawTurtles(now) {
+        const speed = 4.8;
+        let removed = false;
+
+        for (let i = state.turtles.length - 1; i >= 0; i--) {
+          const t = state.turtles[i];
+          if (t.phase === 'toTarget') {
+            const dx = t.targetX - t.x;
+            const dy = t.targetY - t.y;
+            const dist = Math.hypot(dx, dy);
+            t.angle = Math.atan2(dy, dx);
+            if (dist < speed) {
+              t.x = t.targetX;
+              t.y = t.targetY;
+              t.phase = 'drawing';
+            } else {
+              t.x += (dx / dist) * speed;
+              t.y += (dy / dist) * speed;
+            }
+          } else if (t.phase === 'drawing') {
+            t.drawTimer--;
+            t.angle += 0.28;
+            if (t.drawTimer % 5 === 0) {
+              spawnSparkles(t.x, t.y, t.deco.color || '#facc15');
+            }
+            if (t.drawTimer <= 0) {
+              if (t.deco.type === 'star') {
+                state.decorations = state.decorations.filter(d => d.type !== 'star');
+              }
+              state.decorations.push(t.deco);
+              document.getElementById('decoCount').textContent = state.decorations.length;
+              spawnSparkles(t.x, t.y, t.deco.color || '#facc15');
+              t.phase = 'leaving';
+            }
+          } else if (t.phase === 'leaving') {
+            const dx = t.exitX - t.x;
+            const dy = t.exitY - t.y;
+            const dist = Math.hypot(dx, dy);
+            t.angle = Math.atan2(dy, dx);
+            if (dist < speed * 1.4) {
+              state.turtles.splice(i, 1);
+              removed = true;
+              continue;
+            } else {
+              t.x += (dx / dist) * (speed * 1.15);
+              t.y += (dy / dist) * (speed * 1.15);
+            }
+          }
+          drawTurtleSprite(t, now);
+        }
+        if (removed) updateTurtleStatus();
+      }
+
+      // =========================================================
+      // 6. КЛІКИ ПО ЯЛИНЦІ ТА КНОПКИ ДІЙ
+      // =========================================================
+      function addDecorationAt(x, y) {
+        const { cx, baseY, treeH, maxW } = getTreeMetrics();
+        const tool = state.selectedTool;
+        let deco;
+
+        if (tool === 'star') {
+          deco = { type: 'star', rx: 0, ry: 1.01, color: '#FFD700' };
+        } else if (tool === 'garland') {
+          const ry = Math.max(0.14, Math.min(0.82, (baseY - y) / treeH));
+          const span = Math.max(0.12, (1 - ry) * 0.43);
+          deco = { type: 'garland', rx: 0, ry, span, color: '#FFD700' };
+        } else if (tool === 'snowman') {
+          const rx = Math.max(-0.62, Math.min(0.62, (x - cx) / maxW));
+          deco = { type: 'snowman', rx, ry: -0.02, color: '#ffffff' };
+        } else if (tool === 'gift') {
+          const rx = Math.max(-0.56, Math.min(0.56, (x - cx) / maxW));
+          deco = { type: 'gift', rx, ry: -0.06, color: state.selectedColor };
+        } else {
+          const ry = Math.max(0.06, Math.min(0.92, (baseY - y) / treeH));
+          const maxRx = (1 - ry) * 0.46;
+          const rx = Math.max(-maxRx, Math.min(maxRx, (x - cx) / maxW));
+          deco = {
+            type: tool,
+            rx,
+            ry,
+            color: state.selectedColor,
+            angle: (Math.random() - 0.5) * 0.5
+          };
+        }
+
+        sendTurtleToDraw(deco);
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        addDecorationAt(e.clientX - rect.left, e.clientY - rect.top);
+      });
+
+      document.getElementById('autoDecorateBtn').addEventListener('click', () => {
+        const presets = [
+          { type: 'star', rx: 0, ry: 1.01, color: '#FFD700' },
+          { type: 'garland', rx: 0, ry: 0.22, span: 0.36, color: '#FFD700' },
+          { type: 'garland', rx: 0, ry: 0.45, span: 0.26, color: '#FFD700' },
+          { type: 'garland', rx: 0, ry: 0.68, span: 0.16, color: '#FFD700' },
+          { type: 'bauble', rx: -0.28, ry: 0.12, color: '#E53935' },
+          { type: 'bauble', rx: 0.26, ry: 0.15, color: '#1E88E5' },
+          { type: 'bauble', rx: -0.14, ry: 0.35, color: '#FDD835' },
+          { type: 'bauble', rx: 0.18, ry: 0.38, color: '#8E24AA' },
+          { type: 'bauble', rx: -0.08, ry: 0.60, color: '#00E5FF' },
+          { type: 'bauble', rx: 0.08, ry: 0.78, color: '#EC4899' },
+          { type: 'candy', rx: -0.20, ry: 0.25, angle: 0.25 },
+          { type: 'candy', rx: 0.20, ry: 0.27, angle: -0.25 },
+          { type: 'candy', rx: 0.02, ry: 0.50, angle: 0.15 },
+          { type: 'gift', rx: -0.32, ry: -0.06, color: '#E53935' },
+          { type: 'gift', rx: 0.28, ry: -0.06, color: '#1E88E5' },
+          { type: 'snowman', rx: 0.48, ry: -0.02, color: '#ffffff' }
+        ];
+        presets.forEach((p, idx) => {
+          setTimeout(() => sendTurtleToDraw(p), idx * 140);
+        });
+        showToast('🐢 Черепашки вирушили прикрашати ялинку!');
+      });
+
+      document.getElementById('clearBtn').addEventListener('click', () => {
+        state.decorations = [];
+        state.turtles = [];
+        state.sparkles = [];
+        document.getElementById('decoCount').textContent = '0';
+        updateTurtleStatus();
+        showToast('Ялинку очищено! Можна почати заново ✨');
+      });
+
+      document.getElementById('saveBtn').addEventListener('click', () => {
+        try {
+          const link = document.createElement('a');
+          link.download = `yalynka-${state.nickname || 'sviato'}.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          showToast('Листівку збережено! 📸');
+        } catch (err) {
+          showToast('Не вдалося зберегти зображення.');
+        }
+      });
+
+      // =========================================================
+      // 7. ГОЛОВНИЙ ЦИКЛ АНІМАЦІЇ
+      // =========================================================
+      function animate(now) {
+        if (!gameScreen.classList.contains('hidden')) {
+          drawBackground();
+          drawTree(now);
+          for (const d of state.decorations) {
+            drawDecoration(d, now);
+          }
+          updateAndDrawSparkles();
+          updateAndDrawTurtles(now);
+        }
+        requestAnimationFrame(animate);
+      }
+
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>
